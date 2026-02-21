@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Bacteria Battle</title>
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body>
+<h3>Создать бактерию</h3>
+Имя: <input id="name" type="text">
+ДНК (N/M/V): <input id="dna" type="text">
+<button onclick="createBacteria()">Создать</button>
+
+<canvas id="canvas" width="700" height="700" style="border:1px solid black;"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const socket = io("http://localhost:5000");
+
+let food = [];
+let bacteria = [];
+
+socket.on("init_state", data => {
+    food = data.food;
+    bacteria = data.bacteria;
+    draw();
+});
+
+socket.on("update_state", data => {
+    food = data.food;
+    bacteria = data.bacteria;
+    draw();
+});
+
+function createBacteria(){
+    const name = document.getElementById("name").value;
+    const dna = document.getElementById("dna").value;
+    socket.emit("create_bacteria", {"name":name, "dna":dna});
+}
+
+function draw(){
+    ctx.clearRect(0,0,700,700);
+    // еда
+    for(const f of food){
+        ctx.fillStyle = "blue";
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, 5, 0, 2*Math.PI);
+        ctx.fill();
+    }
+    // бактерии
+    for(const b of bacteria){
+        ctx.fillStyle = "lightgreen";
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.radius,0,2*Math.PI);
+        ctx.fill();
+        ctx.fillStyle = "black";
+        ctx.fillText(b.name, b.x-10, b.y);
+    }
+}
+</script>
+</body>
+</html>
